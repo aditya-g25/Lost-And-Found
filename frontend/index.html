@@ -1,0 +1,793 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>BMSCE Lost & Found</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* ================= STYLES ================= */
+    :root {
+      --bg: #fbf8f6;
+      --muted: #7a7a7a;
+      --accent: #ff9f1c;
+      --accent-2: #ff7a00;
+      --blue: #2e8df7;
+      --card: #ffffff;
+      --radius: 16px;
+      --shadow: 0 8px 24px rgba(20, 20, 20, 0.06);
+      --maxw: 1150px;
+    }
+
+    /* Found Item Form */
+    #foundForm {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    #foundForm input,
+    #foundForm select,
+    #foundForm textarea {
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid #ddd;
+      font-size: 15px;
+      transition: border 0.2s, box-shadow 0.2s;
+    }
+
+    #foundForm input:focus,
+    #foundForm textarea:focus,
+    #foundForm select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(46, 141, 247, 0.15);
+      outline: none;
+    }
+
+    #foundForm textarea {
+      resize: vertical;
+      min-height: 90px;
+    }
+
+    #foundForm input[type="file"] {
+      padding: 8px;
+      background: #fafafa;
+    }
+
+    #foundForm button {
+      background: var(--accent);
+      color: white;
+      padding: 14px;
+      font-size: 16px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    #foundForm button:hover {
+      background: var(--accent-2);
+    }
+
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+      font-family: 'Inter', system-ui;
+    }
+
+    /* Background Gradient */
+    body {
+      background: radial-gradient(circle at 20% 20%, rgba(255, 185, 90, 0.25), transparent 65%),
+        radial-gradient(circle at 80% 80%, rgba(46, 141, 247, 0.15), transparent 50%);
+      background-attachment: fixed;
+      color: #333;
+    }
+
+    /* Navbar */
+    nav {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+      padding: 15px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 2px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    .nav-logo {
+      font-weight: 800;
+      font-size: 20px;
+      color: var(--accent-2);
+      cursor: pointer;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: #444;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .nav-links a:hover {
+      color: var(--blue);
+    }
+
+    .login-btn {
+      background: var(--blue);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 50px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .login-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(46, 141, 247, 0.3);
+    }
+
+    /* Views (Switching) */
+    .view-section {
+      display: none;
+      animation: fadeIn 0.4s ease-out;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Hero Section */
+    .hero-section {
+      text-align: center;
+      padding: 80px 20px 40px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .hero-title {
+      font-size: 3.5rem;
+      line-height: 1.1;
+      margin-bottom: 20px;
+      color: #1a1a1a;
+      font-weight: 800;
+    }
+
+    .hero-subtitle {
+      font-size: 1.25rem;
+      color: var(--muted);
+      margin-bottom: 40px;
+    }
+
+    .action-btn {
+      padding: 15px 35px;
+      font-size: 1rem;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      border: none;
+      transition: transform 0.2s;
+      margin: 5px;
+    }
+
+    .btn-found {
+      background: var(--accent);
+      color: white;
+      box-shadow: 0 8px 20px rgba(255, 159, 28, 0.25);
+    }
+
+    .btn-lost {
+      background: white;
+      border: 2px solid #eee;
+      color: #444;
+    }
+
+    .action-btn:hover {
+      transform: translateY(-3px);
+    }
+
+    /* Grid Layout */
+    .grid-container {
+      max-width: var(--maxw);
+      margin: 0 auto;
+      padding: 40px 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 25px;
+    }
+
+    /* Cards */
+    .recent-card {
+      background: white;
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+      transition: transform 0.2s;
+    }
+
+    .recent-card:hover {
+      transform: translateY(-3px);
+    }
+
+    /* Filter Bar (New) */
+    .filter-bar {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+      background: white;
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+    }
+
+    .filter-bar input,
+    .filter-bar select {
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      flex: 1;
+      font-size: 15px;
+    }
+
+    /* Chat UI (New) */
+    .chat-container {
+      display: flex;
+      flex-direction: column;
+      height: 400px;
+    }
+
+    .chat-history {
+      flex: 1;
+      overflow-y: auto;
+      padding: 15px;
+      border: 1px solid #eee;
+      border-radius: 12px;
+      margin-bottom: 15px;
+      background: #f9f9f9;
+    }
+
+    .message {
+      margin-bottom: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      max-width: 80%;
+      width: fit-content;
+      font-size: 14px;
+    }
+
+    .msg-sent {
+      background: var(--blue);
+      color: white;
+      margin-left: auto;
+      border-bottom-right-radius: 2px;
+    }
+
+    .msg-received {
+      background: #e0e0e0;
+      color: black;
+      margin-right: auto;
+      border-bottom-left-radius: 2px;
+    }
+
+    /* Modal Overlay */
+    #modalOverlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+    }
+
+    #modalContent {
+      background: white;
+      width: 95%;
+      max-width: 500px;
+      padding: 25px;
+      border-radius: 16px;
+      position: relative;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <nav>
+    <div class="nav-logo" onclick="switchView('home')">BMSCE FoundIt</div>
+    <div class="nav-links">
+      <a onclick="switchView('home')">Home</a>
+      <a onclick="switchView('browse')">Browse Items</a>
+      <button id="loginBtn" class="login-btn">Login</button>
+    </div>
+  </nav>
+
+  <!-- VIEW 1: HOME -->
+  <div id="view-home" class="view-section active">
+    <header class="hero-section">
+      <h1 class="hero-title">Lost something on<br>campus?</h1>
+      <p class="hero-subtitle">The official community portal for BMSCE students and faculty.</p>
+      <div>
+        <button id="openFound" class="action-btn btn-found">I Found Something</button>
+        <button onclick="switchView('browse')" class="action-btn btn-lost">I Lost Something</button>
+      </div>
+    </header>
+    <div
+      style="max-width:var(--maxw); margin:0 auto; padding:0 20px; display:flex; justify-content:space-between; align-items:center;">
+      <h3 style="font-weight:700;">Recently Reported</h3>
+      <a onclick="switchView('browse')" style="color:var(--blue); cursor:pointer; text-decoration:underline;">View
+        All</a>
+    </div>
+    <div id="recentItems" class="grid-container">
+      <div style="color:var(--muted)">Loading...</div>
+    </div>
+  </div>
+
+  <!-- VIEW 2: BROWSE -->
+  <div id="view-browse" class="view-section">
+    <div style="max-width:var(--maxw); margin:0 auto; padding:40px 20px;">
+      <h2 style="font-size:2rem; margin-bottom:10px;">Browse Items</h2>
+      <p style="color:var(--muted); margin-bottom:20px;">Filter and search for your lost belongings.</p>
+
+      <div class="filter-bar">
+        <input type="text" id="filterSearch" placeholder="Search (e.g. 'Blue bag')..." onkeyup="applyFilters()">
+        <select id="filterCategory" onchange="applyFilters()">
+          <option value="All">All Categories</option>
+          <option value="Electronics">Electronics</option>
+          <option value="Books">Books/Notes</option>
+          <option value="Clothing">Clothing</option>
+          <option value="IDs">ID Cards/Keys</option>
+          <option value="Others">Others</option>
+        </select>
+        <select id="filterSort" onchange="applyFilters()">
+          <option value="newest">Newest First</option>
+          <option value="oldest">Oldest First</option>
+        </select>
+      </div>
+
+      <div id="browseGrid" class="grid-container" style="padding:0;">
+        <div style="color:var(--muted)">Loading items...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modalOverlay">
+    <div id="modalContent">
+      <button onclick="closeModal()"
+        style="position:absolute; top:15px; right:15px; background:none; border:none; font-size:24px; cursor:pointer;">&times;</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    /* ================= LOGIC ================= */
+    const API_BASE = "http://localhost:5000";
+    let currentUser = null;
+    let currentChatInterval = null;
+
+    // --- INIT ---
+    window.addEventListener('DOMContentLoaded', () => {
+      checkAuth();
+      loadRecentItems();
+
+      // Auth Button Logic
+      document.getElementById('loginBtn').onclick = () => {
+        if (currentUser) logout();
+        else openLoginModal();
+      };
+
+      // "I Found Something" Button
+      document.getElementById('openFound').onclick = () => {
+        if (!currentUser) return alert("Please login to report items.");
+        openModal("Report Found Item", foundFormHtml);
+        setTimeout(attachFoundHandlers, 50);
+      };
+    });
+
+    // --- NAVIGATION ---
+    function switchView(viewName) {
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      document.getElementById(`view-${viewName}`).classList.add('active');
+      if (viewName === 'browse') applyFilters();
+      window.scrollTo(0, 0);
+    }
+
+    // --- AUTHENTICATION ---
+    function checkAuth() {
+      const t = localStorage.getItem('auth_token');
+      const u = localStorage.getItem('auth_user');
+      if (t && u) { currentUser = JSON.parse(u); updateUIForLogin(); }
+    }
+    function updateUIForLogin() {
+      const btn = document.getElementById('loginBtn');
+      if (btn && currentUser) btn.textContent = `Log Out (${currentUser.name.split(' ')[0]})`;
+    }
+    function logout() {
+      localStorage.clear();
+      window.location.reload();
+    }
+
+    // --- API: ITEMS ---
+    async function loadRecentItems() {
+      const container = document.getElementById('recentItems');
+      try {
+        const res = await fetch(API_BASE + '/api/items');
+        if (!res.ok) throw new Error("Failed");
+        const items = await res.json();
+
+        // --- FORCE LIMIT TO 3 ITEMS ---
+        // Even if server returns more, we slice the first 3 here.
+        const recentItems = items.slice(0, 3);
+        renderItems(recentItems, container);
+
+      } catch (err) { container.innerHTML = '<div style="color:red">Server not connected</div>'; }
+    }
+
+    async function applyFilters() {
+      const search = document.getElementById('filterSearch').value;
+      const category = document.getElementById('filterCategory').value;
+      const sort = document.getElementById('filterSort').value;
+      const container = document.getElementById('browseGrid');
+
+      container.innerHTML = '<div style="color:var(--muted)">Searching...</div>';
+
+      try {
+        const params = new URLSearchParams({ search, category, sort });
+        const res = await fetch(`${API_BASE}/api/items?${params}`);
+        const items = await res.json();
+        // Allow all items in Browse view, allow claiming
+        renderItems(items, container, true);
+      } catch (err) { container.innerHTML = "Error loading items."; }
+    }
+
+    function renderItems(items, container, allowClaim = false) {
+      if (!items.length) { container.innerHTML = "No items found."; return; }
+
+      container.innerHTML = items.map(item => `
+        <div class="recent-card">
+          ${item.imageUrl ? `<img src="${escapeHtml(item.imageUrl)}" style="width:100%; height:180px; object-fit:cover; border-radius:8px; margin-bottom:12px;">` : ''}
+          <div style="display:flex; justify-content:space-between; align-items:start;">
+            <h3 style="margin:0 0 5px 0; font-size:1.1rem;">${escapeHtml(item.title)}</h3>
+            <span style="background:#eee; padding:2px 8px; border-radius:4px; font-size:11px; text-transform:uppercase; color:#555; font-weight:600;">
+              ${escapeHtml(item.category || 'Others')}
+            </span>
+          </div>
+          <p style="font-size:14px; color:#555; margin:5px 0 15px;">${escapeHtml(item.description)}</p>
+          <div style="font-size:13px; color:#999; margin-bottom:15px;">📍 ${escapeHtml(item.location)}</div>
+          
+          ${allowClaim ? `
+            <button onclick="openItemDetails('${item._id}')" style="width:100%; background:var(--blue); color:white; border:none; padding:10px; border-radius:8px; cursor:pointer; font-weight:600;">
+              ${item.createdBy === (currentUser?.id) ? 'View Claims' : 'Claim This Item'}
+            </button>
+          ` : ''}
+        </div>
+      `).join("");
+    }
+
+    // --- CLAIMS & CHAT ---
+    async function openItemDetails(itemId) {
+      if (!currentUser) return alert("Please login first.");
+      const res = await fetch(`${API_BASE}/api/items/${itemId}`);
+      const item = await res.json();
+
+      if (item.createdBy === currentUser.id) {
+        // OWNER VIEW
+
+        if (item.claims.length === 0)
+          return alert("No one has claimed this yet.");
+
+        const html = `
+    ${item.claims.map(c => `
+      <div style="border:1px solid #ddd; padding:12px; margin-bottom:8px; border-radius:8px; display:flex; justify-content:space-between; align-items:center;">
+        <span><strong>${escapeHtml(c.userName)}</strong></span>
+        <button onclick="openChat('${item._id}', '${c._id}', '${c.userName}')"
+          style="background:var(--blue); color:white; border:none; padding:6px 12px; border-radius:6px; cursor:pointer;">
+          Chat
+        </button>
+      </div>
+    `).join("")}
+
+    ${item.status === 'claimed'
+            ? `<button 
+            onclick="deleteItem('${item._id}')"
+            style="margin-top:15px; width:100%; background:#e74c3c; color:white; border:none; padding:10px; border-radius:8px; cursor:pointer;">
+            ❌ Delete Item (Claim Completed)
+          </button>`
+            : ''
+          }
+  `;
+
+        openModal("Claims for " + item.title, html);
+      } else {
+        // CLAIMANT VIEW
+        const claimRes = await fetch(`${API_BASE}/api/items/${item._id}/claim`, {
+          method: 'POST',
+          headers: { 'Authorization': 'Bearer ' + localStorage.getItem('auth_token') }
+        });
+        const claim = await claimRes.json();
+        openChat(item._id, claim._id, "Owner");
+      }
+    }
+
+    function openChat(itemId, claimId, name) {
+      const html = `
+        <div class="chat-container">
+          <div id="chatHistory" class="chat-history">Loading...</div>
+          <div class="chat-input-area">
+            <input type="text" id="chatInput" placeholder="Message..." style="flex:1; padding:10px; border:1px solid #ddd; border-radius:6px;">
+            <button onclick="sendMessage('${itemId}', '${claimId}')" style="background:var(--blue); color:white; border:none; padding:0 20px; border-radius:6px; cursor:pointer;">Send</button>
+          </div>
+        </div>
+      `;
+      openModal(`Chat with ${name}`, html);
+      loadMessages(itemId, claimId);
+      if (currentChatInterval) clearInterval(currentChatInterval);
+      currentChatInterval = setInterval(() => loadMessages(itemId, claimId), 3000);
+    }
+
+    async function deleteItem(itemId) {
+      if (!confirm("Delete this item permanently?")) return;
+
+      try {
+        const res = await fetch(`${API_BASE}/api/items/${itemId}`, {
+          method: 'DELETE',
+          headers: {
+            'Authorization': 'Bearer ' + localStorage.getItem('auth_token')
+          }
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed');
+
+        alert("Item deleted successfully");
+        applyFilters(); // refresh list
+
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function loadMessages(itemId, claimId) {
+      const el = document.getElementById('chatHistory');
+      if (!el) return;
+      try {
+        const res = await fetch(`${API_BASE}/api/items/${itemId}/claims/${claimId}`);
+        const claim = await res.json();
+        el.innerHTML = claim.messages.map(msg => `
+          <div class="message ${msg.senderId === currentUser.id ? 'msg-sent' : 'msg-received'}">
+            ${escapeHtml(msg.text)}
+          </div>
+        `).join("");
+      } catch (e) { }
+    }
+
+    async function sendMessage(itemId, claimId) {
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+      await fetch(`${API_BASE}/api/items/${itemId}/claims/${claimId}/message`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('auth_token') },
+        body: JSON.stringify({ text })
+      });
+      loadMessages(itemId, claimId);
+    }
+
+    // --- UTILS ---
+    function escapeHtml(text) { return text ? text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") : ""; }
+
+    function openModal(title, html) {
+      if (currentChatInterval) clearInterval(currentChatInterval);
+      const overlay = document.getElementById('modalOverlay');
+      document.getElementById('modalBody').innerHTML = `<h3 style="margin-top:0; border-bottom:1px solid #eee; padding-bottom:10px;">${title}</h3><div>${html}</div>`;
+      overlay.style.display = 'flex';
+      overlay.onclick = (e) => { if (e.target === overlay) closeModal(); }
+    }
+    function closeModal() {
+      document.getElementById('modalOverlay').style.display = 'none';
+      if (currentChatInterval) clearInterval(currentChatInterval);
+    }
+
+    // --- TEMPLATES ---
+    const loginFormHtml = `
+      <div style="text-align:center; margin-bottom:15px;">
+        <div style="display:flex; gap:10px; justify-content:center;">
+          <button onclick="showTab('login')" style="padding:8px 16px; cursor:pointer; background:#eee; border:none; border-radius:6px;">Login</button>
+          <button onclick="showTab('register')" style="padding:8px 16px; cursor:pointer; background:white; border:1px solid #ddd; border-radius:6px;">Sign Up</button>
+        </div>
+      </div>
+      <form id="loginForm">
+        <input type="email" id="l_email" placeholder="Email" required style="width:100%; padding:12px; margin:5px 0; border:1px solid #ddd; border-radius:8px;">
+        <input type="password" id="l_password" placeholder="Password" required style="width:100%; padding:12px; margin:5px 0; border:1px solid #ddd; border-radius:8px;">
+        <button type="submit" style="width:100%; padding:12px; margin-top:10px; background:var(--blue); color:white; border:none; border-radius:8px; cursor:pointer;">Login</button>
+      </form>
+      <form id="registerForm" style="display:none">
+        <input type="text" id="r_name" placeholder="Full Name" required style="width:100%; padding:12px; margin:5px 0; border:1px solid #ddd; border-radius:8px;">
+        <input type="email" id="r_email" placeholder="Email (@bmsce.ac.in)" required style="width:100%; padding:12px; margin:5px 0; border:1px solid #ddd; border-radius:8px;">
+        <input type="password" id="r_password" placeholder="Password" required style="width:100%; padding:12px; margin:5px 0; border:1px solid #ddd; border-radius:8px;">
+        <button type="submit" style="width:100%; padding:12px; margin-top:10px; background:var(--accent); color:white; border:none; border-radius:8px; cursor:pointer;">Sign Up</button>
+      </form>
+    `;
+
+    function openLoginModal() {
+      openModal("Authentication", loginFormHtml);
+      setTimeout(() => {
+        document.getElementById('loginForm').onsubmit = handleLogin;
+        document.getElementById('registerForm').onsubmit = handleRegister;
+        window.showTab = (t) => {
+          document.getElementById('loginForm').style.display = t === 'login' ? 'block' : 'none';
+          document.getElementById('registerForm').style.display = t === 'register' ? 'block' : 'none';
+        };
+      }, 50);
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      try {
+        const res = await fetch(`${API_BASE}/api/login`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: document.getElementById('l_email').value, password: document.getElementById('l_password').value })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Login failed");
+        localStorage.setItem('auth_token', data.token);
+        localStorage.setItem('auth_user', JSON.stringify(data.user));
+        currentUser = data.user;
+        closeModal(); updateUIForLogin(); alert("Logged in!");
+      } catch (err) { alert(err.message); }
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      try {
+        const res = await fetch(`${API_BASE}/api/register`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: document.getElementById('r_name').value, email: document.getElementById('r_email').value, password: document.getElementById('r_password').value })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed");
+        localStorage.setItem('auth_token', data.token);
+        localStorage.setItem('auth_user', JSON.stringify(data.user));
+        currentUser = data.user;
+        closeModal(); updateUIForLogin(); alert("Registered!");
+      } catch (err) { alert(err.message); }
+    }
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        if (!file) return resolve("");
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    const foundFormHtml = `
+  <form id="foundForm" style="display:grid; gap:14px">
+    <label style="font-weight:600">Item Name</label>
+    <input type="text" id="f_title" placeholder="e.g. Black Wallet" required>
+
+    <label style="font-weight:600">Category</label>
+    <select id="f_category">
+      <option>Electronics</option>
+      <option>Books</option>
+      <option>Clothing</option>
+      <option>IDs</option>
+      <option>Others</option>
+    </select>
+
+    <label style="font-weight:600">Location Found</label>
+    <input type="text" id="f_location" placeholder="Library / Canteen / Block" required>
+
+    <label style="font-weight:600">Date Found</label>
+    <input type="date" id="f_date">
+
+    <label style="font-weight:600">Description</label>
+    <textarea id="f_description" rows="3" placeholder="Any unique details..."></textarea>
+
+    <label style="font-weight:600">Upload Image</label>
+    <input type="file" id="f_image" accept="image/*">
+
+    <button 
+      type="submit"
+      style="
+        background:var(--accent);
+        color:white;
+        padding:12px;
+        border:none;
+        border-radius:10px;
+        font-weight:600;
+        cursor:pointer;
+      ">
+      📤 Report Found Item
+    </button>
+
+  </form>
+`;
+
+
+
+    function attachFoundHandlers() {
+      document.getElementById('foundForm').onsubmit = async (e) => {
+        e.preventDefault();
+
+        const imageFile = document.getElementById("f_image").files[0];
+        const imageUrl = await fileToBase64(imageFile);
+
+        const payload = {
+          title: document.getElementById("f_title").value,
+          category: document.getElementById("f_category").value,
+          location: document.getElementById("f_location").value,
+          dateFound: document.getElementById("f_date").value,
+          description: document.getElementById("f_description").value,
+          imageUrl: imageUrl // ✅ ADDED
+        };
+
+        console.log("Sending Payload:", payload);
+
+        try {
+          const res = await fetch(API_BASE + "/api/items", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": "Bearer " + localStorage.getItem("auth_token")
+            },
+            body: JSON.stringify(payload)
+          });
+
+          if (!res.ok) throw new Error("Failed");
+
+          closeModal();
+          switchView("browse");
+          alert("Item reported successfully!");
+        } catch (err) {
+          alert("Error reporting item");
+        }
+      };
+    }
+
+  </script>
+</body>
+
+</html>
